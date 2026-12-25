@@ -1,5 +1,53 @@
 # PROJECT_STATE — Organic Maps / Wear OS
 
+> **État opérationnel au 26 décembre 2026 (Europe/Paris).** Instantané à revérifier avant action.
+> Suivi interne exclusivement dans `zefutoff/organicmaps:project-tracking`, fichier racine `PROJECT_STATE.md`. Jamais dans master ni upstream.
+
+## Résumé opérationnel — 26/12/2026
+
+- [GH] [#13533](https://github.com/organicmaps/organicmaps/pull/13533) : fusionnée le 2026-11-11T12:12:43Z, merge SHA `6c0fd79c88011fd1a52df13d3b3e5d73f377a9f7`, HEAD final `0f52832dab561e0ef9cecd314a216da0d72a6cc0`. #14114 clôturée. Ne pas reprendre cette PR.
+- [GH] Priorité : [#14604](https://github.com/organicmaps/organicmaps/pull/14604), par strider-dunadan, état open, HEAD `fbe744ec72aefd311da0e1dafc8d0f850c6f6246`. Implémente #14115 ; ne pas créer de PR concurrente.
+- [GH] Rapport matériel publié le 26/12 : [commentaire 8079017788](https://github.com/organicmaps/organicmaps/pull/14604#issuecomment-8079017788). Attendre la réponse de Strider sur le redémarrage de navigation pendant la veille.
+- [GH] Review biodranik du 21/12 : [stale navigation après pause et SCREEN_OFF différé à corriger avant fusion](https://github.com/organicmaps/organicmaps/pull/14604#pullrequestreview-6441297204). Simplification reconnect également demandée. CI actuelle non auditée.
+- [GH] [#14613](https://github.com/organicmaps/organicmaps/pull/14613), état open, HEAD `b6ce49abff92740936242b0215c9ba78b828a46a`, release Google Play Wear, empilée sur #14604. Déclaration specialUse, form factor, screenshots, closed testing puis rollout après #14117. Ne pas annoncer une release effectuée.
+- [GH] [#14173](https://github.com/organicmaps/organicmaps/pull/14173), état open, retry des lectures de mode ; chevauchement à coordonner avec #14604. Pas de validation matérielle de cette PR par nous.
+
+## Campagne matérielle #14604 — 25–26/12
+
+[HIST] Dépôt local restauré après suppression accidentelle, branche `test/pr-14604`, SHA testé `fbe744ec72aefd311da0e1dafc8d0f850c6f6246` (identique au HEAD vérifié avant publication). Galaxy S21 Ultra SM-G998B Android 15 et Galaxy Watch6 SM-R930 Wear OS 6. Java 21, SDK local, NDK 29.0.14206865. Aucun changement de source rapporté.
+
+| Commande depuis android/ | Résultat consigné |
+| --- | --- |
+| `./gradlew :wear:assembleGoogleDebug` | BUILD SUCCESSFUL, 25 s, 86 tâches |
+| `./gradlew :app:assembleGoogleDebug -Parm64` | BUILD SUCCESSFUL, 2 min 22 s, 360 tâches |
+
+APK : `wear/build/outputs/apk/google/debug/wear-google-debug.apk` et `app/build/outputs/apk/google/debug/OrganicMaps-26122002-google-debug.apk`. Pas de nouvelle exécution des tests unitaires ni de CI revendiquée.
+
+[HIST] Tests utilisateur : instructions, permission, icône et ouverture depuis cadran, déconnexion/reconnexion, nettoyage après arrêt de l'app téléphone, arrêt normal, retour automatique après 75 s écran éteint (message temporaire puis instructions ~1 s), dix cycles rapides sans anomalie signalée. Ces cycles ne prouvent pas l'absence de race SCREEN_OFF. Les résultats nominaux proviennent du checklist utilisateur, pas tous de traces détaillées.
+
+**Limitation reproductible :** montre écran éteint, arrêter navigation téléphone, lancer un autre itinéraire, attendre ~15 s, réveiller : cadran sans icône malgré navigation active. Réveil immédiat : nouvelles instructions correctes. Réouverture manuelle : instructions correctes et icône recréée. Exemption Android deviceidle sans effet (bucket ACTIVE). Dumpsys communiqué : processus et canal présents, pas de service ni notification active visibles. Rapport publié documente une publication NORMAL puis NAVIGATION côté téléphone et un gel Samsung Freecess entre les deux ; causalité non démontrée. Les traces historiques brutes ne sont pas publiées. Hypothèse code : listeners MainActivity retirés en pause, service arrêté sur NORMAL, aucun listener manifest côté montre pour relancer une nouvelle session. Demander si limitation intentionnelle ; ne pas imposer de correction ni attribuer définitivement à Samsung. Comparaison master non réalisée.
+
+[HIST] Sauvegarde des paramètres montre dans `wear-test-backup/`, scripts locaux `wear-test-setup.sh` / `wear-test-restore.sh`. AOD initial 1, screen_off_timeout initial 600000 ms, test 0/15000. Restauration demandée mais non confirmée ; vérifier aussi retrait de l'exemption deviceidle ajoutée pour le test. Logs locaux `wear-test-logs/`, archive historique `wear-pr14604-history.tar.gz`. Ne pas committer ces fichiers ni données personnelles. État local actuel non vérifié.
+
+## Suivis et prochaine action
+
+| Issue | État GitHub au 26/12 | Action |
+| --- | --- | --- |
+| [#14114](https://github.com/organicmaps/organicmaps/issues/14114) | closed | Correctif livré par #13533 |
+| [#14115](https://github.com/organicmaps/organicmaps/issues/14115) | open | Suivre #14604 et réponse au rapport |
+| [#14116](https://github.com/organicmaps/organicmaps/issues/14116) | open | Traductions statut ; proposition biodranik sur #14613, régénération séparée |
+| [#14117](https://github.com/organicmaps/organicmaps/issues/14117) | open | Flèches et haptique, après #14115 |
+| [#14118](https://github.com/organicmaps/organicmaps/issues/14118) | open | Suivre #14613 et prérequis release |
+| [#14134](https://github.com/organicmaps/organicmaps/issues/14134) | open | Refactorisation indépendante mapping Wear |
+
+Priorité : attendre retour de Strider et nouveaux commits/reviews #14604 ; comparer HEAD avant tout nouveau build, cibler seulement les régressions modifiées. #14613 : suivre les demandes de review, notamment backoff listeners et suppression capacité dans #14604, localisation canal téléphone et description Play. Aucun push/rebase/commentaire/fermeture upstream sans autorisation explicite. Mettre à jour uniquement ce fichier après validation. Les règles de preuve et décisions techniques historiques ci-dessous restent utiles, mais leurs statuts, SHA et plans de novembre sont supersédés par cet état opérationnel.
+
+---
+
+# Archive historique — 7 novembre 2026 (non opérationnelle)
+
+Les sections suivantes sont conservées sans modification de fond pour la provenance. Toute mention de « actuel », « ouvert », « prochaine action » ou « HEAD » s'entend au 07/11/2026 uniquement. En cas de contradiction, utiliser l'état opérationnel ci-dessus.
+
 > **État arrêté au 7 novembre 2026 (Europe/Paris)**  
 > **Statut : VALIDÉ ET PUBLIÉ LE 07/11/2026 — instantané historique, à revérifier avant toute action**  
 > Emplacement de suivi : branche dédiée `project-tracking` du fork `zefutoff/organicmaps`, fichier racine `PROJECT_STATE.md`. La branche par défaut du fork est `master` : ne pas y ajouter cette note afin de ne pas l'entraîner dans une future PR upstream. **Ne jamais l'ajouter au dépôt `organicmaps/organicmaps` sans décision explicite.**
